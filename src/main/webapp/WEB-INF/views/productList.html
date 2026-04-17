@@ -49,8 +49,25 @@
 
     <a class="btn" th:href="@{/products/create}">+ 새 상품 등록</a>
 
+    <form th:action="@{/products}" method="get">
+        <input type="text" name="keyword" th:value="${keyword}" placeholder="상품명 검색"/>
+
+        <select name="categoryId">
+            <option value="">-- 전체 카테고리 --</option>
+            <option th:each="cat : ${categories}"
+                    th:value="${cat.id}"
+                    th:text="${cat.name}"
+                    th:selected="${cat.id == categoryId}">
+            </option>
+        </select>
+
+        <button type="submit">검색</button>
+    </form>
+    <br>
+
     <div class="empty-msg" th:if="${#lists.isEmpty(products)}">
-        등록된 상품이 없습니다. 새 상품을 등록해 주세요.
+        <span th:if="${keyword != null or categoryId != null}">검색 결과가 없습니다.</span>
+        <span th:unless="${keyword != null or categoryId != null}">등록된 상품이 없습니다. 새 상품을 등록해 주세요.</span>
     </div>
 
     <table th:unless="${#lists.isEmpty(products)}">
@@ -119,6 +136,7 @@
             </tr>
         </tbody>
     </table>
-
+    <hr>
+    <p th:text="${'학번: 2191055 / 이름: 이상혁 / 실행 시간: ' + #temporals.format(#temporals.createNow(), 'yyyy-MM-dd HH:mm:ss')}"></p>
 </body>
 </html>
