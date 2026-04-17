@@ -133,6 +133,7 @@
         </div>
 
     </form>
-
+    <hr>
+    <p th:text="${'학번: 2191055 / 이름: 이상혁 / 실행 시간: ' + #temporals.format(#temporals.createNow(), 'yyyy-MM-dd HH:mm:ss')}"></p>
 </body>
 </html>
