@@ -1,4 +1,5 @@
 package kr.ac.hansung.cse.controller;
+import kr.ac.hansung.cse.service.CategoryService;
 
 import jakarta.validation.Valid;
 import kr.ac.hansung.cse.exception.ProductNotFoundException;
@@ -37,9 +38,11 @@ import java.util.List;
 public class ProductController {
 
     private final ProductService productService;
+    private final CategoryService categoryService;
 
-    public ProductController(ProductService productService) {
+    public ProductController(ProductService productService, CategoryService categoryService) {
         this.productService = productService;
+        this.categoryService = categoryService;
     }
 
 
@@ -48,9 +51,35 @@ public class ProductController {
     // ─────────────────────────────────────────────────────────────────
 
     @GetMapping
-    public String listProducts(Model model) {
-        List<Product> products = productService.getAllProducts();
+    public String listProducts(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Long categoryId,
+            Model model) {
+
+        List<Product> products;
+
+        // 상품명 검색이 들어온 경우
+        if (keyword != null && !keyword.isBlank()) {
+            products = productService.searchByName(keyword);
+        }
+        // 카테고리 필터가 들어온 경우
+        else if (categoryId != null) {
+            products = productService.searchByCategory(categoryId);
+        }
+        // 검색 조건이 없으면 전체 조회
+        else {
+            products = productService.getAllProducts();
+        }
+
         model.addAttribute("products", products);
+
+        // 드롭다운에 사용할 카테고리 목록 추가
+        model.addAttribute("categories", categoryService.getAllCategories());
+
+        // 검색 후 입력값 유지
+        model.addAttribute("keyword", keyword);
+        model.addAttribute("categoryId", categoryId);
+
         return "productList";
     }
 
